@@ -1,0 +1,391 @@
+{
+  "trusted_publishers": [
+    "Microsoft Corporation",
+    "Microsoft Windows",
+    "Microsoft Code Signing",
+    "Google LLC",
+    "Google Inc",
+    "Apple Inc.",
+    "NVIDIA Corporation",
+    "Intel Corporation",
+    "Advanced Micro Devices",
+    "AMD",
+    "Realtek Semiconductor",
+    "Adobe Inc.",
+    "Adobe Systems",
+    "Mozilla Corporation",
+    "Valve Corp.",
+    "Discord Inc.",
+    "JetBrains s.r.o.",
+    "GitHub, Inc.",
+    "GitHub",
+    "LINE Corporation",
+    "LY Corporation",
+    "Slack Technologies",
+    "Zoom Video Communications",
+    "Logitech",
+    "ASUS",
+    "ASUSTeK",
+    "Dell Inc.",
+    "HP Inc.",
+    "Lenovo",
+    "Dropbox, Inc.",
+    "Oracle America",
+    "Python Software Foundation",
+    "OpenJS Foundation",
+    "Node.js Foundation",
+    "Docker Inc",
+    "Cloudflare, Inc.",
+    "Tailscale Inc.",
+    "Spotify AB",
+    "LINE Corporation",
+    "1Password",
+    "Bitwarden Inc."
+  ],
+  "system_only_processes": {
+    "smss.exe": "C:\\Windows\\System32",
+    "csrss.exe": "C:\\Windows\\System32",
+    "wininit.exe": "C:\\Windows\\System32",
+    "winlogon.exe": "C:\\Windows\\System32",
+    "services.exe": "C:\\Windows\\System32",
+    "lsass.exe": "C:\\Windows\\System32",
+    "svchost.exe": "C:\\Windows\\System32",
+    "dwm.exe": "C:\\Windows\\System32",
+    "taskhostw.exe": "C:\\Windows\\System32",
+    "spoolsv.exe": "C:\\Windows\\System32",
+    "ctfmon.exe": "C:\\Windows\\System32",
+    "dllhost.exe": "C:\\Windows\\System32",
+    "conhost.exe": "C:\\Windows\\System32",
+    "sihost.exe": "C:\\Windows\\System32",
+    "fontdrvhost.exe": "C:\\Windows\\System32",
+    "explorer.exe": "C:\\Windows"
+  },
+  "malicious_process_names": [
+    "mimikatz.exe",
+    "xmrig.exe",
+    "minerd.exe",
+    "cgminer.exe",
+    "bfgminer.exe",
+    "nicehash.exe",
+    "nc.exe",
+    "ncat.exe",
+    "netcat.exe",
+    "lazagne.exe",
+    "procdump.exe",
+    "rubeus.exe",
+    "sharphound.exe",
+    "cobaltstrike.exe",
+    "meterpreter.exe",
+    "njrat.exe",
+    "darkcomet.exe",
+    "asyncrat.exe",
+    "quasarrat.exe",
+    "remcos.exe",
+    "redline.exe",
+    "racoon.exe"
+  ],
+  "suspicious_cmdline_patterns": [
+    {
+      "pattern": "(?i)-enc(odedcommand)?\\s+[A-Za-z0-9+/=]{20,}",
+      "reason": "命令列包含 Base64 編碼的 PowerShell 隱藏執行指令"
+    },
+    {
+      "pattern": "(?i)(FromBase64String|Invoke-Expression|\\bIEX\\b|DownloadString|DownloadFile|Net\\.WebClient)",
+      "reason": "命令列包含常見遠端下載或記憶體內動態執行腳本特徵"
+    },
+    {
+      "pattern": "(?i)(-w\\s+hidden|-windowstyle\\s+hidden)",
+      "reason": "命令列使用隱藏視窗參數執行程式"
+    },
+    {
+      "pattern": "(?i)(certutil.*-urlcache|bitsadmin.*/transfer|mshta\\s+http|regsvr32.*/i:http)",
+      "reason": "疑似利用系統內建工具 (LOLBins) 從遠端下載並執行惡意酬載"
+    },
+    {
+      "pattern": "(?i)(stratum\\+tcp://|donate-level|--coin\\s+monero)",
+      "reason": "命令列包含加密貨幣挖礦連線參數"
+    }
+  ],
+  "known_processes": {
+    "system idle process": {
+      "purpose": "Windows 系統閒置處理程序，用來計算 CPU 閒置時間（非實際執行的應用程式）。",
+      "category": "系統核心"
+    },
+    "system": {
+      "purpose": "Windows 作業系統核心處理程序（PID 4），負責硬體驅動程式、記憶體與核心執行緒管理。",
+      "category": "系統核心"
+    },
+    "registry": {
+      "purpose": "Windows 登錄檔核心管理處理程序，負責儲存與管理系統及應用程式設定。",
+      "category": "系統核心"
+    },
+    "memory compression": {
+      "purpose": "Windows 記憶體壓縮管理程序，將較少使用的記憶體頁面壓縮以減少磁碟分頁交換。",
+      "category": "系統核心"
+    },
+    "smss.exe": {
+      "purpose": "Windows 工作階段管理員子系統 (Session Manager)，負責啟動系統環境與使用者工作階段。",
+      "category": "系統核心"
+    },
+    "csrss.exe": {
+      "purpose": "Windows 用戶端/伺服器執行階段子系統，負責主控台視窗與系統執行緒管理。",
+      "category": "系統核心"
+    },
+    "wininit.exe": {
+      "purpose": "Windows 啟動初始化應用程式，負責在開機時啟動系統服務控制管理員與本機安全性授權。",
+      "category": "系統核心"
+    },
+    "winlogon.exe": {
+      "purpose": "Windows 登入管理程序，處理使用者登入、登出、鎖定畫面與 Ctrl+Alt+Del 安全序列。",
+      "category": "系統核心"
+    },
+    "services.exe": {
+      "purpose": "Windows 服務控制管理員 (SCM)，負責啟動、停止及管理所有系統背景服務。",
+      "category": "系統核心"
+    },
+    "lsass.exe": {
+      "purpose": "本機安全性授權子系統服務，負責使用者驗證、密碼原則與存取權杖核發。",
+      "category": "系統核心"
+    },
+    "svchost.exe": {
+      "purpose": "Windows 服務主機處理程序，用於承載多個以 DLL 形式執行的系統背景服務。",
+      "category": "系統服務"
+    },
+    "dwm.exe": {
+      "purpose": "桌面視窗管理員 (Desktop Window Manager)，負責 Windows 視覺特效、透明效果與視窗合成。",
+      "category": "系統介面"
+    },
+    "explorer.exe": {
+      "purpose": "Windows 檔案總管與桌面環境主程式，提供工作列、開始功能表與檔案瀏覽介面。",
+      "category": "系統介面"
+    },
+    "sihost.exe": {
+      "purpose": "Shell 基礎結構主機，負責管理開始功能表、工作列通知與現代化桌面介面元件。",
+      "category": "系統介面"
+    },
+    "taskhostw.exe": {
+      "purpose": "Windows 工作主機處理程序，負責執行排程工作與以 DLL 形式運作的背景任務。",
+      "category": "系統服務"
+    },
+    "ctfmon.exe": {
+      "purpose": "文字服務與輸入法架構管理程序，負責鍵盤輸入法、語音與手寫輸入切換。",
+      "category": "系統服務"
+    },
+    "conhost.exe": {
+      "purpose": "主控台視窗主機，負責支援命令提示字元 (CMD) 與 PowerShell 的視窗顯示與操作。",
+      "category": "系統服務"
+    },
+    "spoolsv.exe": {
+      "purpose": "列印多工緩衝處理器服務，負責管理本機與網路印表機的列印佇列。",
+      "category": "系統服務"
+    },
+    "dllhost.exe": {
+      "purpose": "COM Surrogate 主機程序，負責為系統與應用程式載入並隔離執行 COM 元件。",
+      "category": "系統服務"
+    },
+    "fontdrvhost.exe": {
+      "purpose": "使用者模式字型驅動程式主機，在隔離環境中載入與算繪系統字型以提升安全性。",
+      "category": "系統服務"
+    },
+    "searchindexer.exe": {
+      "purpose": "Windows 搜尋索引服務，負責在背景建立檔案與郵件索引以加速搜尋。",
+      "category": "系統服務"
+    },
+    "searchhost.exe": {
+      "purpose": "Windows 搜尋介面主機，負責處理工作列搜尋框的查詢與結果顯示。",
+      "category": "系統介面"
+    },
+    "startmenuexperiencehost.exe": {
+      "purpose": "Windows 開始功能表介面主機，負責渲染與管理開始功能表操作。",
+      "category": "系統介面"
+    },
+    "shellexperiencehost.exe": {
+      "purpose": "Windows Shell 體驗主機，負責工作列日曆、通知中心與快速設定等系統介面。",
+      "category": "系統介面"
+    },
+    "runtimebroker.exe": {
+      "purpose": "Windows 市集應用程式權限仲介程序，負責管理 UWP 應用程式的系統資源與隱私權限。",
+      "category": "系統服務"
+    },
+    "applicationframehost.exe": {
+      "purpose": "Windows 應用程式視窗框架主機，負責承載 UWP/市集應用程式的視窗外框。",
+      "category": "系統介面"
+    },
+    "audiodg.exe": {
+      "purpose": "Windows 音訊裝置圖形隔離程序，負責處理系統音效混音與音訊裝置 DSP 效果。",
+      "category": "系統服務"
+    },
+    "wudfhost.exe": {
+      "purpose": "Windows 使用者模式驅動程式架構主機，協助周邊硬體裝置驅動程式安全運作。",
+      "category": "硬體驅動"
+    },
+    "msmpeng.exe": {
+      "purpose": "Microsoft Defender 防毒軟體核心掃描引擎，負責即時偵測與防護惡意程式。",
+      "category": "系統安全"
+    },
+    "nissrv.exe": {
+      "purpose": "Microsoft Defender 網路即時檢查服務，負責監控異常網路封包活動。",
+      "category": "系統安全"
+    },
+    "securityhealthservice.exe": {
+      "purpose": "Windows 安全性健康狀態服務，負責監控防毒、防火牆與裝置安全狀態。",
+      "category": "系統安全"
+    },
+    "securityhealthsystray.exe": {
+      "purpose": "Windows 安全性系統匣圖示程式，在右下角工作列顯示防護狀態。",
+      "category": "系統安全"
+    },
+    "smartscreen.exe": {
+      "purpose": "Windows Defender SmartScreen 防護程序，用來檢查下載檔案與網站是否具潛在風險。",
+      "category": "系統安全"
+    },
+    "wmiprvse.exe": {
+      "purpose": "Windows Management Instrumentation (WMI) 提供者主機，負責回傳系統資訊與執行管理查詢。",
+      "category": "系統服務"
+    },
+    "msiexec.exe": {
+      "purpose": "Windows Installer 安裝程式服務，負責軟體的安裝、更新與移除作業。",
+      "category": "系統工具"
+    },
+    "trustedinstaller.exe": {
+      "purpose": "Windows 模組安裝程式服務，負責套用 Windows Update 系統更新與核心檔案保護。",
+      "category": "系統服務"
+    },
+    "tiworker.exe": {
+      "purpose": "Windows Modules Installer Worker，協助背景檢查並安裝 Windows 系統更新。",
+      "category": "系統服務"
+    },
+    "widgetservice.exe": {
+      "purpose": "Windows 小工具背景服務，負責更新新聞、天氣等桌面小工具內容。",
+      "category": "系統介面"
+    },
+    "widgets.exe": {
+      "purpose": "Windows 11 小工具面板主程式。",
+      "category": "系統介面"
+    },
+    "textinputhost.exe": {
+      "purpose": "Windows 文字輸入體驗主機，提供觸控鍵盤、表情符號與剪貼簿歷程記錄介面。",
+      "category": "系統介面"
+    },
+    "lockapp.exe": {
+      "purpose": "Windows 鎖定畫面應用程式，負責顯示鎖定畫面背景與通知資訊。",
+      "category": "系統介面"
+    },
+    "cmd.exe": {
+      "purpose": "Windows 命令提示字元，用於執行批次檔與文字命令列指令。",
+      "category": "系統工具"
+    },
+    "powershell.exe": {
+      "purpose": "Windows PowerShell 命令列與腳本自動化執行環境。",
+      "category": "系統工具"
+    },
+    "pwsh.exe": {
+      "purpose": "PowerShell Core 跨平台命令列與腳本執行環境。",
+      "category": "系統工具"
+    },
+    "windowsterminal.exe": {
+      "purpose": "Microsoft Windows Terminal 現代化多標籤終端機應用程式。",
+      "category": "系統工具"
+    },
+    "taskmgr.exe": {
+      "purpose": "Windows 工作管理員，用來檢視與管理目前執行的程式及系統效能。",
+      "category": "系統工具"
+    },
+    "chrome.exe": {
+      "purpose": "Google Chrome 網頁瀏覽器，用於瀏覽網頁、執行網頁應用程式與擴充功能。",
+      "category": "網路瀏覽器"
+    },
+    "msedge.exe": {
+      "purpose": "Microsoft Edge 網頁瀏覽器，Windows 內建的 Chromium 核心瀏覽器。",
+      "category": "網路瀏覽器"
+    },
+    "msedgewebview2.exe": {
+      "purpose": "Microsoft Edge WebView2 執行階段，讓其他桌面應用程式能內嵌顯示網頁內容。",
+      "category": "應用程式元件"
+    },
+    "firefox.exe": {
+      "purpose": "Mozilla Firefox 網頁瀏覽器。",
+      "category": "網路瀏覽器"
+    },
+    "code.exe": {
+      "purpose": "Visual Studio Code 程式碼編輯器與開發環境。",
+      "category": "開發工具"
+    },
+    "antigravity.exe": {
+      "purpose": "Antigravity AI 開發整合環境主程式。",
+      "category": "開發工具"
+    },
+    "language_server_windows_x64.exe": {
+      "purpose": "IDE 語言伺服器程序，提供程式碼分析、智慧補全與 AI 輔助功能。",
+      "category": "開發工具"
+    },
+    "git.exe": {
+      "purpose": "Git 分散式版本控制系統命令列工具。",
+      "category": "開發工具"
+    },
+    "node.exe": {
+      "purpose": "Node.js JavaScript 執行環境。",
+      "category": "開發工具"
+    },
+    "python.exe": {
+      "purpose": "Python 程式語言直譯器。",
+      "category": "開發工具"
+    },
+    "dotnet.exe": {
+      "purpose": ".NET 執行階段與開發命令列工具。",
+      "category": "開發工具"
+    },
+    "discord.exe": {
+      "purpose": "Discord 語音、文字與視訊社群通訊軟體。",
+      "category": "通訊軟體"
+    },
+    "line.exe": {
+      "purpose": "LINE 電腦版即時通訊軟體。",
+      "category": "通訊軟體"
+    },
+    "slack.exe": {
+      "purpose": "Slack 團隊即時通訊與協作平台。",
+      "category": "通訊軟體"
+    },
+    "teams.exe": {
+      "purpose": "Microsoft Teams 視訊會議與團隊協作軟體。",
+      "category": "通訊軟體"
+    },
+    "ms-teams.exe": {
+      "purpose": "Microsoft Teams 新版桌面應用程式。",
+      "category": "通訊軟體"
+    },
+    "steam.exe": {
+      "purpose": "Valve Steam 數位遊戲平台與管理用戶端。",
+      "category": "遊戲平台"
+    },
+    "steamwebhelper.exe": {
+      "purpose": "Steam 內建網頁元件，負責顯示商店、社群與遊戲頁面。",
+      "category": "遊戲平台"
+    },
+    "onedrive.exe": {
+      "purpose": "Microsoft OneDrive 雲端硬碟同步用戶端程式。",
+      "category": "雲端同步"
+    },
+    "googledrivefs.exe": {
+      "purpose": "Google Drive 電腦版雲端硬碟同步程式。",
+      "category": "雲端同步"
+    },
+    "nvcontainer.exe": {
+      "purpose": "NVIDIA 顯示卡驅動程式容器，負責管理顯示卡設定與 GeForce 功能。",
+      "category": "硬體驅動"
+    },
+    "nvdisplay.container.exe": {
+      "purpose": "NVIDIA 顯示控制面板與驅動服務程序。",
+      "category": "硬體驅動"
+    },
+    "rtkauduservice64.exe": {
+      "purpose": "Realtek 高傳真音效晶片管理背景服務。",
+      "category": "硬體驅動"
+    },
+    "igfxem.exe": {
+      "purpose": "Intel 顯示卡控制中心與圖形管理模組。",
+      "category": "硬體驅動"
+    }
+  }
+}
