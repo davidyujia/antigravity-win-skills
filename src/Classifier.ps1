@@ -136,6 +136,7 @@ function Get-RunningServicesByPid {
             $map[$procId].Add([PSCustomObject]@{
                 ServiceName        = $svcName
                 DisplayName        = $displayName
+                Description        = [string]$svc.Description
                 PathName           = [string]$svc.PathName
                 ServiceDll         = $dllPath
                 DllExists          = if ($dllMeta) { $dllMeta.Exists } else { $false }
@@ -320,6 +321,20 @@ function Invoke-ProcessSecurityScan {
         $knownMap[$prop.Name.ToLower()] = $prop.Value
     }
 
+    $knownServiceMap = @{}
+    if ($db.PSObject.Properties["known_services"] -and $null -ne $db.known_services) {
+        foreach ($prop in $db.known_services.PSObject.Properties) {
+            $knownServiceMap[$prop.Name.ToLower()] = [string]$prop.Value
+        }
+    }
+
+    $knownSvchostGroupMap = @{}
+    if ($db.PSObject.Properties["known_svchost_groups"] -and $null -ne $db.known_svchost_groups) {
+        foreach ($prop in $db.known_svchost_groups.PSObject.Properties) {
+            $knownSvchostGroupMap[$prop.Name.ToLower()] = [string]$prop.Value
+        }
+    }
+
     $processes = Get-RunningProcessesNormalized
     $results = New-Object System.Collections.Generic.List[PSCustomObject]
 
@@ -354,7 +369,7 @@ function Invoke-ProcessSecurityScan {
         $signer = if ($meta) { $meta.Signer } else { "" }
         $isTrustedSigner = Test-IsTrustedPublisher -Signer $signer -TrustedPublishers $trustedPublishers
 
-        $hostedServices = if ($servicesByPid.ContainsKey($procId)) { $servicesByPid[$procId] } else { $null }
+        $hostedServices = if ($servicesByPid.ContainsKey($procId)) { @($servicesByPid[$procId]) } else { @() }
         $hostedSvcSummary = ""
         $hasUnverifiedServiceDll = $false
         $allServiceDllsTrusted = $false
@@ -485,13 +500,50 @@ function Invoke-ProcessSecurityScan {
 
         $purpose = Get-ProcessPurposeDescription -NameLower $nameLower -KnownInfo $knownInfo -Meta $meta -ExePath $exePath -RiskLevel $riskLevel
         if ($null -ne $hostedServices -and $hostedServices.Count -gt 0) {
-            $svcDisplayList = ($hostedServices | ForEach-Object {
-                if ($_.DisplayName -and $_.DisplayName -ne $_.ServiceName) { "$($_.ServiceName)（$($_.DisplayName)）" } else { $_.ServiceName }
-            }) -join "、"
+            $svcPurposeParts = New-Object System.Collections.Generic.List[string]
+            foreach ($svc in $hostedServices) {
+                $baseKey = ($svc.ServiceName -replace '_[0-9a-fA-F]{4,}$', '').ToLower()
+                $svcLabel = if ($svc.DisplayName -and $svc.DisplayName -ne $svc.ServiceName) {
+                    "$($svc.ServiceName)（$($svc.DisplayName)）"
+                } else {
+                    $svc.ServiceName
+                }
+                $svcDesc = ""
+                if ($knownServiceMap.ContainsKey($baseKey)) {
+                    $svcDesc = $knownServiceMap[$baseKey]
+                } elseif (-not [string]::IsNullOrWhiteSpace($svc.Description)) {
+                    $svcDesc = $svc.Description.Trim()
+                } elseif (-not [string]::IsNullOrWhiteSpace($svc.DllDescription)) {
+                    $svcDesc = $svc.DllDescription.Trim()
+                }
+                if (-not [string]::IsNullOrWhiteSpace($svcDesc)) {
+                    $svcPurposeParts.Add("$svcLabel：$svcDesc")
+                } else {
+                    $svcPurposeParts.Add($svcLabel)
+                }
+            }
             if ($nameLower -eq "svchost.exe") {
-                $purpose = "Windows 服務主機程序，目前承載服務：$svcDisplayList。"
+                $purpose = "Windows 服務主機，承載服務 → " + ($svcPurposeParts -join " / ")
             } else {
-                $purpose = "$purpose（承載 Windows 服務：$svcDisplayList）"
+                $purpose = "$purpose（承載 Windows 服務：" + ($svcPurposeParts -join " / ") + "）"
+            }
+        } elseif ($nameLower -eq "svchost.exe" -and -not [string]::IsNullOrWhiteSpace($cmdLine)) {
+            if ($cmdLine -match '-s\s+([^\s"]+)') {
+                $rawSvc = $Matches[1]
+                $baseKey = ($rawSvc -replace '_[0-9a-fA-F]{4,}$', '').ToLower()
+                if ($knownServiceMap.ContainsKey($baseKey)) {
+                    $purpose = "Windows 服務主機，承載服務 [$rawSvc]：$($knownServiceMap[$baseKey])"
+                } else {
+                    $purpose = "Windows 服務主機，承載服務 [$rawSvc]（依命令列 -s 參數識別）。"
+                }
+            } elseif ($cmdLine -match '-k\s+([^\s"]+)') {
+                $rawGrp = $Matches[1]
+                $grpKey = $rawGrp.ToLower()
+                if ($knownSvchostGroupMap.ContainsKey($grpKey)) {
+                    $purpose = "Windows 服務主機（服務群組 -k $rawGrp）：$($knownSvchostGroupMap[$grpKey])。"
+                } else {
+                    $purpose = "Windows 服務主機，承載服務群組 [$rawGrp]（共享服務主機程序）。"
+                }
             }
         }
 

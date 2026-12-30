@@ -1,6 +1,13 @@
-# 電腦執行程式安全掃描 Skill (`process-security-scan`)
+# Windows 系統診斷與安全分析 Skills (`antigravity-win-skills`)
 
-本專案為 Windows 電腦執行程式安全掃描的 Agent Skills（包含主掃描技能 `process-security-scan` 與提權引導技能 `process-security-scan-admin`），結合 PowerShell 系統資訊收集引擎、內建處理程序知識庫與 AI 安全分析流程，協助偵測目前系統中是否存在「惡意」或「不明」程式，為每隻程式提供繁體中文用途說明，並產生互動式 HTML 安全報告與通知。
+本專案收錄多個 Windows 專用的 Agent Skills，完全基於 Windows 內建 PowerShell 實作（零額外執行環境相依），結合自動化資料收集、AI 深度研判與互動式 HTML 報告：
+
+1. **`process-security-scan`（含提權引導 `process-security-scan-admin`）**：掃描目前執行中程式，結合數位簽章、路徑、命令列、網路連線與 AI 分析，依「惡意 → 不明 → 正常」產出安全報告。
+2. **`game-fps-drop-diagnose`**：針對「平常 60 FPS 很順暢（同一副本／場景正常），卻突然卡頓、幀數掉到不滿 30」的即時診斷工具，收集 GPU/VRAM 降頻與溫度、CPU 降頻、供電模式、記憶體分頁壓力、磁碟延遲、背景搶資源程式與近期系統事件（TDR / 韌體限頻 / 磁碟逾時），再由 AI 關聯分析根因並產出互動式 HTML 診斷報告。
+
+---
+
+## Skill 1：電腦執行程式安全掃描 (`process-security-scan`)
 
 ## 功能特色
 
@@ -21,11 +28,17 @@
 - `.agents/skills/process-security-scan/scripts/collect_processes.ps1`：收集執行中程式與初篩的 PowerShell 腳本
 - `.agents/skills/process-security-scan/scripts/generate_html.ps1`：依據審核後的 JSON 產生 HTML 報告與通知的 PowerShell 腳本
 - `.agents/skills/process-security-scan-admin/SKILL.md`：引導使用者以系統管理員權限執行程序收集並銜接報告分析的輔助 Skill
+- `.agents/skills/game-fps-drop-diagnose/SKILL.md`：遊戲突然掉幀與卡頓診斷 Skill 定義檔與 AI 分析步驟指引
+- `.agents/skills/game-fps-drop-diagnose/scripts/collect_fps_diagnostics.ps1`：即時取樣 GPU/CPU/VRAM/RAM/磁碟/供電/事件日誌的診斷腳本
+- `.agents/skills/game-fps-drop-diagnose/scripts/generate_fps_report.ps1`：產生遊戲掉幀互動式 HTML 診斷報告與通知的腳本
+- `.agents/skills/game-fps-drop-diagnose/references/diagnostic_heuristics.md`：跨指標掉幀根因判讀參考手冊
 - `src/Classifier.ps1`：程序資訊收集、簽章驗證、網路連線查詢與規則分類引擎
-- `src/HtmlReport.ps1`：互動式 HTML 報告產生器
+- `src/HtmlReport.ps1`：安全掃描互動式 HTML 報告產生器
 - `src/Notifier.ps1`：終端機摘要與 Windows 桌面通知模組
+- `src/FpsDiagnostics.ps1`：遊戲掉幀多維度即時效能取樣與異常規則引擎
+- `src/FpsHtmlReport.ps1`：遊戲掉幀互動式 HTML 診斷報告產生器
 - `knowledge/process_db.json`：已知程序用途知識庫、受信任發行者清單與惡意特徵規則
-- `reports/`：存放掃描資料 JSON (`collected_processes.json`) 與產出的 HTML 報告 (`latest_report.html`、`scan_report_*.html`)
+- `reports/`：存放掃描資料 JSON (`collected_processes.json`、`fps_diagnostics.json`) 與產出的 HTML 報告 (`latest_report.html`、`latest_fps_report.html` 等)
 
 ## 使用方式
 
@@ -38,6 +51,10 @@
 - **系統管理員權限掃描 (`process-security-scan-admin`)**：
   - 「請使用系統管理員權限執行 process-security-scan」
   - Agent 會先提示您如何開啟系統管理員 PowerShell 執行 `collect_processes.ps1`，待您回報完成後再自動接手進行 AI 複核與 HTML 報告產生。
+- **遊戲突然掉幀診斷 (`game-fps-drop-diagnose`)**：
+  - 「我現在玩遊戲突然從 60 幀掉到不滿 30，幫我檢查原因」
+  - 「打副本突然卡頓掉幀，幫我診斷系統和顯卡狀態」
+  - Agent 會執行 3 秒即時取樣收集 GPU 溫度／降頻原因／VRAM、CPU 降頻、電源狀態、高耗用背景程式、記憶體與磁碟延遲以及近期事件日誌，完成 AI 關聯研判後產出 `reports/latest_fps_report.html`。
 
 Agent 會自動依序執行收集腳本（或引導您完成提權收集）、分析 `reports/collected_processes.json` 中的可疑項目與用途說明，最後產出報告並回報結果。
 
@@ -62,6 +79,16 @@ Agent 會自動依序執行收集腳本（或引導您完成提權收集）、�
    # 僅產生報告，略過桌面氣泡通知
    powershell -NoProfile -ExecutionPolicy Bypass -File .\.agents\skills\process-security-scan\scripts\generate_html.ps1 -NoDesktopNotify
    ```
+
+#### 遊戲掉幀診斷 (`game-fps-drop-diagnose`)
+
+```powershell
+# 1. 即時收集 3 秒系統與顯卡效能快照（可選加 -GameProcess "遊戲程序名"）
+powershell -NoProfile -ExecutionPolicy Bypass -File .\.agents\skills\game-fps-drop-diagnose\scripts\collect_fps_diagnostics.ps1 -SampleSeconds 3 -EventLookbackMinutes 60
+
+# 2. 產生互動式 HTML 診斷報告並自動開啟
+powershell -NoProfile -ExecutionPolicy Bypass -File .\.agents\skills\game-fps-drop-diagnose\scripts\generate_fps_report.ps1 -OpenReport
+```
 
 > **權限與環境提示**：
 > - 若在受限沙盒環境或一般權限下執行，部分系統與背景程序可能無法透過 `Win32_Process` (CIM) 取得完整 `CommandLine`、執行路徑或網路連線資訊；可透過 `process-security-scan-admin` 指引於本機 **系統管理員身分 PowerShell** 執行收集腳本，以獲得最完整的掃描資料。
